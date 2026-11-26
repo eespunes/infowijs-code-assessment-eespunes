@@ -1,0 +1,549 @@
+openapi: 3.1.0
+info:
+  title: Parent-Teacher Conferences API
+  version: v1
+  description: Plan conference evenings and book time slots.
+servers:
+  - url: http://localhost:8080/v1
+paths:
+  /users:
+    get:
+      summary: List all users
+      operationId: getAllUsers
+      tags:
+        - User
+      responses:
+        "200":
+          $ref: "#/components/responses/GetUsersResponse"
+  /conferences:
+    get:
+      summary: List all conferences
+      operationId: getAllConferences
+      tags:
+        - Conference
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          $ref: "#/components/responses/GetConferencesResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+    post:
+      summary: Create a new conference
+      operationId: createConference
+      tags:
+        - Conference
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      requestBody:
+        $ref: "#/components/requestBodies/CreateConferenceRequest"
+      responses:
+        "201":
+          $ref: "#/components/responses/GetConferenceResponse"
+          description: Conference created successfully
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+  /conferences/{conferenceId}:
+    get:
+      summary: Get one conference by id
+      operationId: getConference
+      tags:
+        - Conference
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/ConferenceId"
+      responses:
+        "200":
+          $ref: "#/components/responses/GetConferenceResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+    delete:
+      summary: Delete a conference
+      operationId: deleteConference
+      tags:
+        - Conference
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/ConferenceId"
+      responses:
+        "204":
+          $ref: "#/components/responses/NoContentResponse"
+          description: Conference deleted successfully
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          $ref: "#/components/responses/ConflictResponse"
+          description: Cannot delete, the conference has some bookings
+  /timeslots/{timeSlotId}:
+    delete:
+      summary: Delete a time slot
+      operationId: deleteTimeSlot
+      tags:
+        - TimeSlot
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - name: timeSlotId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "204":
+          $ref: "#/components/responses/NoContentResponse"
+          description: Time slot deleted successfully
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+  /timeslots/bookings:
+    post:
+      summary: Create a time slot booking
+      operationId: createTimeSlotBooking
+      tags:
+        - TimeSlotBooking
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      requestBody:
+        $ref: "#/components/requestBodies/CreateTimeSlotBookingRequest"
+      responses:
+        "201":
+          $ref: "#/components/responses/GetTimeSlotBookingResponse"
+          description: Time slot booking created successfully
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          $ref: "#/components/responses/ConflictResponse"
+          description: Time slot is full, or the child already has a booking in this conference
+  /timeslots/bookings/{timeSlotBookingId}:
+    patch:
+      summary: Update a time slot booking
+      operationId: updateTimeSlotBooking
+      tags:
+        - TimeSlotBooking
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/TimeSlotBookingId"
+      requestBody:
+        $ref: "#/components/requestBodies/UpdateTimeSlotBookingRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/GetTimeSlotBookingResponse"
+          description: Time slot booking updated successfully
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          $ref: "#/components/responses/ConflictResponse"
+          description: Time slot is full, or the child already has a booking in this conference
+    delete:
+      summary: Delete a time slot booking
+      operationId: deleteTimeSlotBooking
+      tags:
+        - TimeSlotBooking
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/TimeSlotBookingId"
+      responses:
+        "204":
+          $ref: "#/components/responses/NoContentResponse"
+          description: Time slot booking deleted successfully
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+  /timeslots/bookings/attend:
+    post:
+      summary: Create a time slot booking attendant
+      operationId: createTimeSlotBookingAttendant
+      tags:
+        - TimeSlotBookingAttendant
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      requestBody:
+        $ref: "#/components/requestBodies/CreateTimeSlotBookingAttendantRequest"
+      responses:
+        "201":
+          $ref: "#/components/responses/GetTimeSlotBookingAttendantResponse"
+          description: Time slot booking attendant created successfully
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          $ref: "#/components/responses/ConflictResponse"
+          description: Parent is already attending this booking
+  /timeslots/bookings/attend/{timeSlotBookingAttendantId}:
+    delete:
+      summary: Delete a time slot booking attendant
+      operationId: deleteTimeSlotBookingAttendant
+      tags:
+        - TimeSlotBookingAttendant
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - name: timeSlotBookingAttendantId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "204":
+          $ref: "#/components/responses/NoContentResponse"
+          description: Time slot booking attendant deleted successfully
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+
+components:
+  parameters:
+    UserId:
+      name: X-User-Id
+      in: header
+      required: true
+      description: Id of the user making the request
+      schema:
+        type: integer
+        format: int64
+    ConferenceId:
+      name: conferenceId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    TimeSlotBookingId:
+      name: timeSlotBookingId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+  requestBodies:
+    CreateConferenceRequest:
+      description: The conference evening to create. Its time slots are generated from it.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CreateConference"
+    UpdateConferenceRequest:
+      description: The conference fields to change
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/UpdateConference"
+    CreateTimeSlotBookingRequest:
+      description: The time slot and child to book
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CreateTimeSlotBooking"
+    UpdateTimeSlotBookingRequest:
+      description: The time slot to move the booking to
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/UpdateTimeSlotBooking"
+    CreateTimeSlotBookingAttendantRequest:
+      description: The parent who attends the booking
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CreateTimeSlotBookingAttendant"
+
+  responses:
+    GetUsersResponse:
+      description: A list of users
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/GetUser"
+    GetConferencesResponse:
+      description: A list of conferences
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/GetConference"
+    GetConferenceResponse:
+      description: A conference with its time slots
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/GetConference"
+    GetTimeSlotBookingResponse:
+      description: A time slot booking
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/GetTimeSlotBooking"
+    GetTimeSlotBookingAttendantResponse:
+      description: A time slot booking attendant
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/GetTimeSlotBookingAttendant"
+    NoContentResponse:
+      description: The request succeeded and there is no content to return
+    BadRequestResponse:
+      description: Invalid input
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    ForbiddenResponse:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFoundResponse:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    ConflictResponse:
+      description: The request conflicts with the current state
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  schemas:
+    GetUser:
+      type: object
+      required:
+        - userId
+        - email
+        - person
+      properties:
+        userId:
+          type: integer
+          format: int64
+        email:
+          type: string
+        person:
+          $ref: "#/components/schemas/GetPerson"
+    GetPerson:
+      type: object
+      required:
+        - personId
+        - firstName
+        - lastName
+        - personType
+      properties:
+        personId:
+          type: integer
+          format: int64
+        firstName:
+          type: string
+        lastName:
+          type: string
+        personType:
+          enum: [TEACHER, PARENT, CHILD]
+    GetConference:
+      type: object
+      required:
+        - conferenceId
+        - date
+        - startTime
+        - endTime
+        - timeSlots
+      properties:
+        conferenceId:
+          type: integer
+          format: int64
+        date:
+          type: string
+          format: date
+        startTime:
+          type: string
+          format: time
+          example: "10:25"
+        endTime:
+          type: string
+          format: time
+          example: "10:25"
+        maxConversations:
+          type: integer
+          default: 1
+        timeSlots:
+          type: array
+          items:
+            $ref: "#/components/schemas/GetTimeSlot"
+    CreateConference:
+      type: object
+      required:
+        - date
+        - startTime
+        - endTime
+        - durationMinutes
+      properties:
+        date:
+          type: string
+          format: date
+        startTime:
+          type: string
+          format: time
+          example: "10:25"
+        endTime:
+          type: string
+          format: time
+          example: "10:25"
+        durationMinutes:
+          type: integer
+        maxConversations:
+          type: integer
+          default: 1
+    UpdateConference:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        startTime:
+          type: string
+          format: time
+          example: "10:25"
+        endTime:
+          type: string
+          format: time
+          example: "10:25"
+        durationMinutes:
+          type: integer
+        maxConversations:
+          type: integer
+    GetTimeSlot:
+      type: object
+      required:
+        - timeSlotId
+        - startsAt
+        - durationMinutes
+        - maxConversations
+        - bookedConversations
+        - available
+        - bookings
+      properties:
+        timeSlotId:
+          type: integer
+          format: int64
+        startsAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+        maxConversations:
+          type: integer
+        bookedConversations:
+          type: integer
+          description: Number of bookings in this slot, of all children. Visible to everyone.
+        available:
+          type: boolean
+          description: True while bookedConversations is lower than maxConversations.
+        bookings:
+          type: array
+          description: Bookings the user may see. A teacher sees all of them, a parent only their own children's.
+          items:
+            $ref: "#/components/schemas/GetTimeSlotBooking"
+    GetTimeSlotBooking:
+      type: object
+      required:
+        - timeSlotBookingId
+        - child
+        - attendants
+      properties:
+        timeSlotBookingId:
+          type: integer
+          format: int64
+        child:
+          $ref: "#/components/schemas/GetPerson"
+        attendants:
+          type: array
+          items:
+            $ref: "#/components/schemas/GetTimeSlotBookingAttendant"
+    CreateTimeSlotBooking:
+      type: object
+      required:
+        - timeSlotId
+        - childId
+      properties:
+        timeSlotId:
+          type: integer
+          format: int64
+        childId:
+          type: integer
+          format: int64
+    UpdateTimeSlotBooking:
+      type: object
+      required:
+        - timeSlotId
+      properties:
+        timeSlotId:
+          type: integer
+          format: int64
+    GetTimeSlotBookingAttendant:
+      type: object
+      required:
+        - timeSlotBookingAttendantId
+        - parent
+      properties:
+        timeSlotBookingAttendantId:
+          type: integer
+          format: int64
+        parent:
+          $ref: "#/components/schemas/GetPerson"
+    CreateTimeSlotBookingAttendant:
+      type: object
+      required:
+        - timeSlotBookingId
+      properties:
+        timeSlotBookingId:
+          type: integer
+          format: int64
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          examples:
+            - 404
+        message:
+          type: string
+

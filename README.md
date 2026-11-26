@@ -1,63 +1,207 @@
-# Assignment parent-teacher conferences
+# Parent-Teacher Conferences
 
-## In short
+A small backend that lets a teacher set up a parent-teacher conference evening and lets
+parents book a time slot for their child. Built with Kotlin, Spring Boot, H2 and OpenAPI.
 
-We're asking you to build a small service that schools use to plan parent-teacher conferences. Spend no more than four hours on it. Afterwards we'll go over what you built and why you built it that way, together in a Zoom video call.
+The choices I made are in [DECISIONS.md](DECISIONS.md).
 
-We're mostly curious about how you tackle the assignment. We want to see which choices you make, how you explain them and how you defend them. You build it in Kotlin or TypeScript, and you're allowed to use AI.
+## Requirements
 
-## The situation
+- JDK 21 (any JDK 21+ works to launch Gradle; the build uses a Java 21 toolchain)
+- Git, to clone the repository
 
-A few times a year, schools hold an evening of short conversations between teachers and parents. Many schools still plan these with paper lists, a shared spreadsheet or even a letter with a fixed time. That leads to double bookings, parents who don't know when to show up and teachers who are still puzzling out on the evening itself who's coming by.
+Nothing else: Gradle is included through the wrapper and the database runs in memory.
 
-You build the backend that lets a teacher set up such an evening themselves and lets parents pick a time themselves.
+### Setting up a new computer
 
-## What it should be able to do
+**macOS**, with [Homebrew](https://brew.sh):
 
-1. A teacher creates a conference evening with a date, a start and end time and the length of a conversation. The time slots are created from that.
-2. A time slot has a maximum number of conversations. By default that's one.
-3. A parent sees the free time slots of an evening and books one for a child.
-4. A parent can move a booking to another time slot, or cancel it.
-5. A child can have more than one parent. Every parent of the child sees the appointment.
-6. A teacher sees an overview of the evening: which child comes when, and with which parent.
-7. A teacher can remove a time slot, for example for a break.
+```bash
+brew install --cask temurin@21
+brew install git
+```
 
-Not everything is described in detail. Where you have to make a choice yourself, make it and write it down. You're also free to add functionality you think is interesting yourself, as long as you write down the decisions you make. If you can't figure it out on your own, just send me an email!
+**Windows**, in PowerShell, with `winget` (included in Windows 10 and 11):
 
-## Ground rules
+```powershell
+winget install EclipseAdoptium.Temurin.21.JDK
+winget install Git.Git
+```
 
-- **Time.** Spend no more than four hours on it. If you don't get everything done, that's fine. Write down what you left out and why.
-- **Language and tools.** Build it in Kotlin or TypeScript (Node.js). Those are the languages we work in. You're free to choose which frameworks you use.
-- **AI.** You may use AI tools. In the interview we will ask you to explain all code and decisions, including the code you didn't write yourself. We're also very curious what you do and don't use AI for.
-- **Storage.** Choose for yourself how you store the data. A database, a file or in memory are all fine, as long as you can explain the choice.
-- **Login.** A real login isn't needed. Assume that every request already tells you who the user is, and whether they're a teacher or a parent.
-- **Test data.** You don't need to be able to create or manage teachers, parents and children. A few fixed examples in the code or in the database is enough.
-- **UI.** An API is enough. A UI is allowed, but not required. If you do build one, we'd also like to look at how you thought about the user experience.
-- **Tests.** Tests are welcome, but not required. If you leave them out, tell us in the interview how you would test it.
-- **Questions.** You can always ask us questions about the assignment.
+Open a new terminal afterwards, so it picks up the new programs, and check the Java version:
 
-## What you hand in
+```bash
+java -version
+# openjdk version "21..."
+```
 
-No later than two working days before the interview, send us a link to a repository with:
+## Start it
 
-- **The code**, set up in way that makes it easy for us to test
-- A **README** that explains in a few steps how we start it and try it out.
-- A **DECISIONS.md** file of no more than two pages
-  - the choices you made, and why.
-  - what you deliberately left out.
-  - what you think goes wrong first if this goes live tomorrow at a hundred schools.
-  - If you used AI, we'd also like to see here how and what you used it for. Do you have an orchestrator spin up a whole army of agents? Or do you use it as a pair programming partner?
+Get the code:
 
-## The interview
+```bash
+git clone https://github.com/eespunes/infowijs-code-assessment-eespunes
+cd infowijs-code-assessment-eespunes
+```
 
-The interview takes an hour and a half and happens over Zoom. Because we work remotely as a team, this immediately gives us a good impression of how you'd fit into our team. Make sure you can share your screen and that the code is already running locally, so you don't have to start everything up during the interview.
+Start the app. The first run downloads Gradle and the dependencies, which takes a few minutes.
 
-1. In about twenty minutes, you show us what you built.
-2. We go through your choices together and also look at a few pieces of code we find interesting.
-3. We give you a new feature request and want to hear from you how you'd approach it. No worries, you don't have to do any live coding.
+macOS and Linux:
 
-Of course there's also plenty of room in the interview to ask us questions. We're hoping for a relaxed, friendly conversation, where you're just as curious about us as we are about you.
+```bash
+./gradlew bootRun
+```
 
-## Finally
+Windows:
 
-We're well aware that doing this assignment costs you time. That's why we only ask candidates who are serious contenders for the role to do it. We always go through the assignment you made together with you to give you feedback, even if we don't move forward with you.
+```powershell
+.\gradlew.bat bootRun
+```
+
+The app starts on http://localhost:8080. It keeps running in that terminal; stop it with Ctrl+C.
+Check that it's up by opening http://localhost:8080/actuator/health in a browser, or:
+
+```bash
+curl http://localhost:8080/actuator/health
+# {"status":"UP", ...}
+```
+
+The database is in memory and is rebuilt from `schema.sql` on every start, so each
+restart begins from a clean state.
+
+## Try it out
+
+| What               | URL                                    |
+|--------------------|----------------------------------------|
+| Swagger UI         | http://localhost:8080/swagger-ui.html  |
+| OpenAPI spec       | http://localhost:8080/openapi.yaml     |
+| H2 database console| http://localhost:8080/h2-console       |
+
+**Swagger UI** shows every endpoint. Open one, click *Try it out*, fill in the fields and
+click *Execute* to send a real request.
+
+**H2 console** lets you look at the data directly. Log in with:
+
+- JDBC URL: `jdbc:h2:mem:conferences`
+- User name: `sa`
+- Password: *(empty)*
+
+## Try it in five minutes
+
+A walk through the main flow with the test data. Run the steps in order on a freshly started app
+(the database is in memory, so a restart resets it). Use Swagger UI, or the `curl` lines below.
+
+The `curl` lines are written for macOS, Linux and Git Bash. In Windows PowerShell the quoting of the
+JSON bodies is different, so use Swagger UI there, or run them in Git Bash (installed with Git).
+
+Who is who (also in `GET /v1/users`): 
+- **Teachers:** 
+  - **1** Anna
+  - **2** Mark. 
+- Parents: 
+  - **3** Sophie and **4** Tom are the parents of Lotte (**7**) and Daan (**8**). 
+  - **5** Fatima is the parent of Noah (**9**) and Sem (**10**). 
+  - **6** Peter is the parent of Emma (**11**). 
+
+Every request says who the user is with the `X-User-Id` header.
+
+Evening **2** has four time slots, **12** to **15**, with two places each. Slot 12 is full.
+
+**1. A parent looks at the evening.** Sophie sees how full every slot is (`bookedConversations`,
+`available`), but no bookings, because none are for her children.
+
+```bash
+curl -H "X-User-Id: 3" localhost:8080/v1/conferences/2
+```
+
+**2. She books a slot for Lotte.** `201`. The booking gets id 100 and Sophie is added as attending parent.
+
+```bash
+curl -X POST -H "X-User-Id: 3" -H "Content-Type: application/json" \
+  -d '{"timeSlotId":14,"childId":7}' localhost:8080/v1/timeslots/bookings
+```
+
+**3. She tries to book a second slot for Lotte.** `409`: a child has one booking per evening.
+
+```bash
+curl -X POST -H "X-User-Id: 3" -H "Content-Type: application/json" \
+  -d '{"timeSlotId":15,"childId":7}' localhost:8080/v1/timeslots/bookings
+```
+
+**4. She moves the booking to another slot.** `200`. Same booking id, and Sophie is still attending.
+
+```bash
+curl -X PATCH -H "X-User-Id: 3" -H "Content-Type: application/json" \
+  -d '{"timeSlotId":15}' localhost:8080/v1/timeslots/bookings/100
+```
+
+**5. The other parent joins.** `201`. Tom adds himself to Lotte's booking.
+
+```bash
+curl -X POST -H "X-User-Id: 4" -H "Content-Type: application/json" \
+  -d '{"timeSlotBookingId":100}' localhost:8080/v1/timeslots/bookings/attend
+```
+
+**6. The teacher looks at the evening.** Anna sees every booking: which child comes when, and with
+which parents. Lotte is in slot 15 with Sophie and Tom.
+
+```bash
+curl -H "X-User-Id: 1" localhost:8080/v1/conferences/2
+```
+
+**7. The teacher removes a free slot, for a break.** `204`. Slot 14 is empty again after step 4.
+
+```bash
+curl -X DELETE -H "X-User-Id: 1" localhost:8080/v1/timeslots/14
+```
+
+**8. The teacher tries to delete the evening.** `409`: it has bookings, and those are never
+cancelled silently.
+
+```bash
+curl -X DELETE -H "X-User-Id: 1" localhost:8080/v1/conferences/2
+```
+
+## Generate the OpenAPI code
+
+The API is spec-first: `src/main/resources/static/openapi.yaml` is the contract, and the
+Kotlin API interfaces and models are generated from it with
+[OpenAPI Generator](https://openapi-generator.tech) (`kotlin-spring`).
+
+You normally don't need to do anything: the code is regenerated automatically before every
+compile, so `./gradlew bootRun`, `./gradlew build` and `./gradlew test` always use the
+latest spec.
+
+To generate it on its own, for example after changing the spec:
+
+```bash
+./gradlew openApiGenerate
+```
+
+The output goes to `build/generated/openapi/` and is not committed:
+
+- `com.infowijs.conferences.openapi.api`: one interface per tag (`ConferenceApi`,
+  `TimeSlotApi`, ...) with the routes, headers and validation. Controllers implement these.
+- `com.infowijs.conferences.openapi.model`: data classes for the request and response bodies.
+
+Every route gets the base path from the `servers` URL in the spec (`/v1`). To serve the API
+under another prefix without changing the spec, set `api.base-path` in `application.yml`.
+
+If IntelliJ doesn't recognise the generated classes, run `./gradlew openApiGenerate` and
+reload the Gradle project.
+
+## Run the tests
+
+```bash
+./gradlew test
+```
+
+## Project layout
+
+```
+src/main/kotlin/com/infowijs/conferences/   application code
+src/main/resources/application.yml          configuration (H2, Swagger UI)
+src/main/resources/schema.sql               database schema
+src/main/resources/static/openapi.yaml      API contract shown in Swagger UI
+build/generated/openapi/                    Kotlin code generated from openapi.yaml
+```
